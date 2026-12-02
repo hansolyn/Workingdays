@@ -186,6 +186,8 @@ table.t td.c,table.t th.c{text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .dh{font-size:11px;color:var(--text-2);text-align:center;padding:2px 0}
 .cal .cell{height:50px;border-radius:8px;border:1px solid transparent;padding:4px 6px;font-size:11px;display:flex;flex-direction:column;justify-content:space-between}
+.cal .cell.xm{position:relative}
+.cal .cell.xm::before{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);background:linear-gradient(45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px),currentColor calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(-45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px),currentColor calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
 .cal .cell .d{font-weight:700}
 .cal .cell .v{font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 .st-ok{background:var(--ok-bg);color:var(--ok)}
@@ -244,6 +246,12 @@ table.heat td.st-ok{background:#CBEBD4;color:var(--ok)}
 table.heat td.st-late{background:#F2B65E}
 table.heat td.st-bad{background:var(--danger)}
 table.heat td.st-vac{background:#8DB6E6}
+table.heat td.xm{position:relative}
+table.heat td.xm::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px),currentColor calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(-45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px),currentColor calc(50% + 1px),transparent calc(50% + 1px));clip-path:inset(4px 5px);pointer-events:none}
+table.heat td.xm.st-bad{color:#fff}
+table.heat td.xm:not(.st-bad){color:var(--danger)}
+.legend i.xm{position:relative;color:var(--danger)}
+.legend i.xm::before{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent calc(50% - .6px),currentColor calc(50% - .6px),currentColor calc(50% + .6px),transparent calc(50% + .6px)),linear-gradient(-45deg,transparent calc(50% - .6px),currentColor calc(50% - .6px),currentColor calc(50% + .6px),transparent calc(50% + .6px));clip-path:inset(2px)}
 table.heat td.st-hol{background:#EEF1F5}
 table.heat td.lday{box-shadow:inset 0 0 0 2px #EAB308}
 table.heat td.wko{position:relative}
@@ -1307,7 +1315,7 @@ function openPanel(name) {
   for (const ds of dates) {
     const d = r.p.dayMap[ds];
     const v = d && d.net ? fmtHM(d.net) : (d && d.onLeave ? '휴직' : d && d.fullLeave ? d.leave.slice(0, 2) : '');
-    cal += `<div class="cell ${dayClass(d, r.disc)}" title="${esc(ds + ' ' + (d ? dayEventText(d, r.disc) : ''))}"><span class="d">${+ds.slice(8)}</span><span class="v">${esc(v)}</span></div>`;
+    cal += `<div class="cell ${dayClass(d, r.disc)}${d && d.absent ? ' xm' : ''}" title="${esc(ds + ' ' + (d ? dayEventText(d, r.disc) : ''))}"><span class="d">${+ds.slice(8)}</span><span class="v">${esc(v)}</span></div>`;
   }
   // 타임라인 06:00~30:00
   const X0 = 360, X1 = 1800, pct = m => ((Math.min(Math.max(m, X0), X1) - X0) / (X1 - X0) * 100);
@@ -1359,7 +1367,7 @@ function openPanel(name) {
       <div class="stat6">${stats.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
       <div class="sec-t">월 달력 <span class="s">칸 안 숫자 = 순체류(H:MM)</span></div>
       <div class="cal">${cal}</div>
-      <div class="legend"><span><i class="st-ok"></i>정상</span>${r.disc ? '' : '<span><i class="st-late"></i>지각·조퇴</span>'}<span><i class="st-bad"></i>결근·누락</span><span><i class="st-vac"></i>휴가</span><span><i class="st-leave"></i>휴직</span><span><i class="st-hol"></i>휴일</span><span><i class="st-hol hw" style="width:10px;height:10px"></i>휴일근로</span></div>
+      <div class="legend"><span><i class="st-ok"></i>정상</span>${r.disc ? '' : '<span><i class="st-late"></i>지각·조퇴</span>'}<span><i class="st-bad xm"></i>결근</span><span><i class="st-bad"></i>기록누락</span><span><i class="st-vac"></i>휴가</span><span><i class="st-leave"></i>휴직</span><span><i class="st-hol"></i>휴일</span><span><i class="st-hol hw" style="width:10px;height:10px"></i>휴일근로</span></div>
       <div class="sec-t">일자별 체류 타임라인 <span class="s">${r.disc ? '06시~익일 06시 · 진한 색 = 22시 이후' : '06시~익일 06시 · 빨간 선 09·18시 · 진한 색 = 22시 이후'}</span></div>
       ${tl}
       <div class="sec-t">주별 순체류 <span class="s">월~일 · 휴일 포함${r.disc ? ' · ' + LABELS.healthLabel : ''}</span></div>
@@ -1406,6 +1414,7 @@ function renderDaily(list) {
         if (d && d.onLeave) cls = 'st-leave';
         else { const v = d ? Math.min(d.net / 780, 1) : 0; style = v > 0 ? `background:rgba(29,95,168,${(0.08 + v * 0.92).toFixed(3)})` : 'background:#F3F5F8'; if (d && d.holidayWork) cls = 'hw'; }
       }
+      if (d && d.absent) cls += ' xm';
       if (d && d.longDay) cls += ' lday';
       if (longWeeks.has(weekStart(ds))) {
         const i = dates.indexOf(ds), w = dowIdx(ds);
@@ -1422,7 +1431,7 @@ function renderDaily(list) {
       <div class="seg"><button data-hm="status" class="${state.heatMode === 'status' ? 'active' : ''}">근태 상태</button><button data-hm="net" class="${state.heatMode === 'net' ? 'active' : ''}">순체류 연속색</button></div></div>
       <div class="heat-wrap">${heat}</div>
       <div class="legend">${state.heatMode === 'status'
-        ? '<span><i class="st-ok"></i>정상</span><span><i class="st-late"></i>지각·조퇴</span><span><i class="st-bad"></i>결근·누락</span><span><i class="st-vac"></i>휴가</span><span><i class="st-leave"></i>휴직</span><span><i class="st-hol"></i>휴일</span><span><i class="st-hol hw" style="width:10px;height:10px"></i>휴일근로</span>' + longLegend()
+        ? '<span><i class="st-ok"></i>정상</span><span><i class="st-late"></i>지각·조퇴</span><span><i class="st-bad xm"></i>결근</span><span><i class="st-bad"></i>기록누락</span><span><i class="st-vac"></i>휴가</span><span><i class="st-leave"></i>휴직</span><span><i class="st-hol"></i>휴일</span><span><i class="st-hol hw" style="width:10px;height:10px"></i>휴일근로</span>' + longLegend()
         : '<span><i style="background:rgba(29,95,168,.15)"></i>짧음</span><span><i style="background:rgba(29,95,168,.55)"></i>6.5h</span><span><i style="background:rgba(29,95,168,1)"></i>13h 이상</span><span><i class="st-leave"></i>휴직</span>' + longLegend()}</div>
     </div>`;
   $('#tabDaily').querySelectorAll('[data-hm]').forEach(b => b.onclick = () => { state.heatMode = b.dataset.hm; renderDaily(filtered()); });
