@@ -12,13 +12,13 @@
 <script>window.Chart || document.write('<script src="https://unpkg.com/chart.js@4.4.1/dist/chart.umd.js"><\/script>');</script>
 <style>
 :root{
-  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F8FAFC; --border:#E2E8F0; --text:#0F172A; --text-2:#64748B;
-  --primary:#0A7CC4; --primary-bg:#E6F2FA;
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F8FAFC; --border:#E2E8F0; --text:#0F172A; --text-2:#5B6B82;
+  --primary:#0973B5; --primary-bg:#E6F2FA;
   --danger:#C8283C; --danger-bg:#FDECEE; --danger-border:#F3B4BC;
   --warn:#B45309; --warn-bg:#FEF3E2; --warn-border:#F5CF94;
-  --ok:#15803D; --ok-bg:#E8F6EC; --ok-border:#A9DDB7;
+  --ok:#146B37; --ok-bg:#E8F6EC; --ok-border:#A9DDB7;
   --info:#1D5FA8; --info-bg:#E8F1FB; --info-border:#B5CFEF;
-  --muted:#64748B; --muted-bg:#F1F5F9; --muted-border:#CBD5E1;
+  --muted:#5B6B82; --muted-bg:#F1F5F9; --muted-border:#CBD5E1;
   --disc:#6D4BC4; --disc-bg:#F1ECFB; --disc-border:#C9B8EE;
   --shadow:0 1px 2px rgba(15,23,42,.05);
 }
@@ -53,7 +53,7 @@ svg.i.s40{width:40px;height:40px;stroke-width:1.5}
 .btn.danger-text{color:var(--danger)}
 .btn:disabled{opacity:.45;cursor:default}
 select.sel,input.inp{height:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 10px}
-select.sel:focus,input.inp:focus{outline:2px solid rgba(10,124,196,.25);border-color:var(--primary)}
+select.sel:focus,input.inp:focus{outline:2px solid rgba(9,115,181,.25);border-color:var(--primary)}
 
 main{padding:24px 0 48px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
@@ -82,7 +82,9 @@ main{padding:24px 0 48px}
 .banner-box .t{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
 .banner-box .n{font-size:30px;font-weight:700;line-height:1.1}
 .banner-box .n small{font-size:16px;margin-left:2px}
-.banner-box .sub{font-size:12px;opacity:.85}
+.banner-box .sub{font-size:12px}
+.banner-box.danger .sub{color:#B23347}
+.banner-box.warn .sub{color:#9A5412}
 .banner-box.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
 .banner-box.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
 .banner-box.active{box-shadow:0 0 0 2px currentColor inset}
@@ -124,7 +126,7 @@ main{padding:24px 0 48px}
 .chip .c{font-size:11px;font-weight:700;background:var(--muted-bg);color:var(--text-2);border-radius:999px;padding:1px 7px}
 .chip:hover{color:var(--text)}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
-.chip.active .c{background:rgba(255,255,255,.22);color:#fff}
+.chip.active .c{background:rgba(0,0,0,.2);color:#fff}
 .fright{display:flex;gap:8px;align-items:center}
 .search{position:relative}
 .search svg{position:absolute;left:10px;top:10px;color:var(--text-2)}
@@ -147,7 +149,7 @@ table.t tr.dim td{color:var(--text-2);background:#FBFCFD}
 table.t td.r,table.t th.r{text-align:right}
 table.t td.c,table.t th.c{text-align:center}
 .sub2{display:block;font-size:11px;color:var(--text-2);margin-top:2px}
-.dash{color:#A0AEC0}
+.dash{color:#64748B}
 .red{color:var(--danger);font-weight:700}
 .empty{padding:48px;text-align:center;color:var(--text-2)}
 
@@ -235,7 +237,7 @@ table.t td.c,table.t th.c{text-align:center}
 .heat-wrap{overflow:auto;max-height:640px}
 table.heat{border-collapse:separate;border-spacing:2px;font-size:11px}
 table.heat th{position:sticky;top:0;background:var(--surface);color:var(--text-2);font-weight:600;z-index:2;padding:2px 0;min-width:24px}
-table.heat th.wkend{color:#A0AEC0}
+table.heat th.wkend{color:#64748B}
 table.heat td.nm{position:sticky;left:0;background:var(--surface);z-index:1;padding-right:8px;white-space:nowrap;min-width:150px}
 table.heat td.nm .dp{color:var(--text-2);font-size:11px;margin-left:4px}
 table.heat td.hc{width:24px;height:20px;border-radius:4px;cursor:default}
@@ -386,7 +388,7 @@ table.rt tr{break-inside:avoid}
       <button class="btn" id="btnSettings"><span data-ic="user-cog"></span><span>인원 설정</span></button>
       <button class="btn" id="btnReport" disabled><span data-ic="file-text"></span><span>보고서</span></button>
       <button class="btn" id="btnExport" disabled><span data-ic="file-spreadsheet"></span><span>엑셀 내보내기</span></button>
-      <button class="btn primary" id="btnReupload"><span data-ic="upload"></span><span>파일 다시 올리기</span></button>
+      <button class="btn primary" id="btnReupload"><span data-ic="upload"></span><span>파일 올리기</span></button>
     </div>
   </div>
 </div>
@@ -1014,6 +1016,7 @@ async function handleFiles(fileList) {
     recompute(true);
     $('#uploadView').classList.add('hidden');
     $('#dashView').classList.remove('hidden');
+    syncUploadBtn(true);
     $('#btnExport').disabled = false;
     $('#btnReport').disabled = false;
   } catch (e) {
@@ -1021,6 +1024,7 @@ async function handleFiles(fileList) {
     showUploadError(esc(e.message));
     $('#uploadView').classList.remove('hidden');
     $('#dashView').classList.add('hidden');
+    syncUploadBtn(false);
   }
 }
 
@@ -1092,6 +1096,10 @@ function renderBody() {
   $('#footnote').textContent = LABELS.stayNote;
 }
 
+function syncUploadBtn(loaded) {
+  const b = $('#btnReupload'); if (!b) return;
+  b.lastElementChild.textContent = loaded ? '파일 다시 올리기' : '파일 올리기';
+}
 function renderBanner() {
   const s = summarize(state.rows, state.settings);
   const wd = workdaysOfMonth().length;
@@ -2007,6 +2015,7 @@ function loadSample() {
   state.chip = 'all'; state.dept = ''; state.q = '';
   recompute(true);
   $('#uploadView').classList.add('hidden'); $('#dashView').classList.remove('hidden');
+  syncUploadBtn(true);
   $('#btnExport').disabled = false; $('#btnReport').disabled = false;
 }
 function leaveSampleMode() {
@@ -2019,6 +2028,7 @@ function exitSample() {
   leaveSampleMode();
   state.parsed = []; state.merged = null; state.model = null; state.rows = [];
   $('#dashView').classList.add('hidden'); $('#uploadView').classList.remove('hidden');
+  syncUploadBtn(false);
   $('#btnExport').disabled = true; $('#btnReport').disabled = true;
   window.scrollTo(0, 0);
 }
